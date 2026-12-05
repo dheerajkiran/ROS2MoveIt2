@@ -1,10 +1,38 @@
-# ROS 2 Jazzy and MoveIt 2 course workspace
+# Six-axis robotic arm with ROS 2 and MoveIt 2
 
-This workspace contains the seven ROS packages from the final course snapshot under `src/`.
+Plan and execute motions for a six-axis robotic arm with a gripper. The workspace models the robot in URDF/Xacro, uses MoveIt 2 for collision-aware planning, and executes trajectories through ros2_control. The default launch runs entirely on mock hardware, so you can explore the robot in RViz or send commands from ROS 2 topics without a physical arm.
 
-Use Ubuntu 24.04 (ARM64 or AMD64) with ROS 2 Jazzy. On macOS, run these commands inside an Ubuntu 24.04 VM with this repository cloned or mounted there. For RViz, use the VM’s graphical desktop and a working OpenGL renderer. Headless bringup is available with `rviz:=false`.
+## What you can do
+
+- Plan to named poses or inspect the robot and its coordinate frames in RViz.
+- Send joint, Cartesian pose, and gripper goals through the C++ or Python commander. The C++ commander also supports Cartesian waypoint interpolation.
+- Run the same MoveIt and controller stack headlessly, or select the course’s two-motor Dynamixel hardware interface.
+
+## Technology stack
+
+| Layer | Technology |
+| --- | --- |
+| Platform and communication | Ubuntu 24.04, ROS 2 Jazzy, DDS with Cyclone DDS used for validation |
+| Robot model and frames | URDF, Xacro, TF2, robot_state_publisher |
+| Motion planning and visualization | MoveIt 2, OMPL, RViz 2 |
+| Trajectory execution | ros2_control, joint trajectory controllers, mock GenericSystem |
+| Command interfaces | C++ with MoveGroupInterface, Python with MoveItPy, ROS 2 messages |
+| Build and hardware | colcon, ament, CMake, Dynamixel SDK for the optional XL330 interface |
+
+## Workspace layout
+
+| Package | Role |
+| --- | --- |
+| `my_robot_description` | Arm and gripper model, collision geometry, and standalone joint-slider viewer |
+| `my_robot_moveit_config` | Planning groups, named states, kinematics, joint limits, and MoveIt controller mappings |
+| `my_robot_bringup` | Launches the state publisher, controllers, MoveIt, and RViz |
+| `my_robot_commander_cpp` and `my_robot_commander_py` | Accept motion and gripper commands over ROS 2 topics |
+| `my_robot_interfaces` | Defines the shared `PoseCommand` message |
+| `my_robot_hardware` | Optional ros2_control plugin for the course’s Dynamixel XL330 setup |
 
 ## Dependencies and build
+
+Use Ubuntu 24.04 with ROS 2 Jazzy on ARM64 or AMD64. On macOS, use an Ubuntu 24.04 VM. RViz needs a graphical desktop and working OpenGL.
 
 On a fresh Ubuntu system, set up UTF-8, Universe and the ROS package repository using the [official Jazzy Debian package instructions](https://docs.ros.org/en/jazzy/Installation/Ubuntu-Install-Debs.html). Then, from the repository root:
 
@@ -78,3 +106,9 @@ ros2 launch my_robot_bringup my_robot.launch.xml use_mock_component:=false
 ```
 
 This selects the instructor’s XL330 arm plugin. The course plugin controls only the two physical motors for `joint1` and `joint2`; joints 3–6 and the gripper are simulated. Before using this mode, check the serial device and motor IDs in `src/my_robot_description/urdf/my_robot.ros2_control.xacro` (defaults `/dev/ttyACM0`, IDs `10` and `20`), ensure your user has serial-device access, and rebuild after any changes. The generated MoveIt warehouse launch is optional and requires a separately provisioned MongoDB backend.
+
+## Validation
+
+On Ubuntu 24.04 ARM64, all seven packages passed a clean colcon build. Both mock hardware components and all three controllers activated. OMPL returned a trajectory, and both commanders moved the mock arm to requested joint positions. RViz loaded the model and its MotionPlanning panel. The real-hardware configuration was checked for plugin selection. Physical motor operation was outside the validation run.
+
+This project recreates the *ROS 2 MoveIt 2 – Control a Robotic Arm* course workspace.
