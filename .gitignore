@@ -1,0 +1,26 @@
+.DS_Store
+
+# Generated ROS 2 workspace files
+build/
+install/
+log/
+
+# Local VS Code state for the course source workspace
+/src/.vscode/
+
+# Python caches and virtual environments
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Local credentials
+.env
+.env.*
+!.env.example
+.aws/
+.ssh/
+
+# Local course references
+/resource materials/
+/ROS 2 Moveit 2 - Control a Robotic Arm - Transcripts/
